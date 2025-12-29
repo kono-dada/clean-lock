@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clean Lock</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <main class="app">
+      <section class="card">
+        <header class="header">
+          <div class="badge">Clean Lock</div>
+          <h1>清洁模式</h1>
+          <p class="subtitle">锁住触控板与键盘，放心擦拭。</p>
+        </header>
+
+        <div class="status">
+          <span class="dot" id="status-dot" aria-hidden="true"></span>
+          <span id="status-text">未锁定</span>
+        </div>
+
+        <button class="lock-btn" id="lock-btn" type="button">
+          进入锁定
+        </button>
+
+        <div class="hint">
+          <span>按住</span>
+          <span class="key">⌘</span>
+          <span>+</span>
+          <span class="key">⌘</span>
+          <span>持续 3 秒解锁</span>
+        </div>
+
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-label">解锁进度</div>
+          <div class="progress">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        清洁时请轻放水分，避免液体进入键盘内部。
+      </footer>
+    </main>
+  </body>
+</html>
