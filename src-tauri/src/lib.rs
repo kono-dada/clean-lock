@@ -16,6 +16,12 @@ use core_graphics::event::{
 };
 
 #[cfg(target_os = "macos")]
+fn system_defined_event_type() -> CGEventType {
+    // 14 == kCGEventSystemDefined / NSEventTypeSystemDefined for media keys.
+    unsafe { std::mem::transmute(14u32) }
+}
+
+#[cfg(target_os = "macos")]
 #[derive(Default)]
 struct LockState(Mutex<Option<LockRuntime>>);
 
@@ -27,7 +33,6 @@ struct LockState;
 struct LockRuntime {
     running: Arc<AtomicBool>,
     runloop: Arc<Mutex<Option<CFRunLoop>>>,
-    cmd_state: Arc<Mutex<CmdState>>,
     tap_thread: Option<JoinHandle<()>>,
     progress_thread: Option<JoinHandle<()>>,
 }
@@ -122,6 +127,7 @@ fn start_lock(app: AppHandle, state: tauri::State<LockState>) -> Result<(), Stri
                     CGEventType::KeyDown,
                     CGEventType::KeyUp,
                     CGEventType::FlagsChanged,
+                    system_defined_event_type(),
                     CGEventType::MouseMoved,
                     CGEventType::LeftMouseDown,
                     CGEventType::LeftMouseUp,
@@ -159,7 +165,9 @@ fn start_lock(app: AppHandle, state: tauri::State<LockState>) -> Result<(), Stri
                             state.both_since = None;
                         }
                     }
-                    None
+                    let blocked = event.clone();
+                    blocked.set_type(CGEventType::Null);
+                    Some(blocked)
                 },
             );
 
@@ -242,7 +250,6 @@ fn start_lock(app: AppHandle, state: tauri::State<LockState>) -> Result<(), Stri
         *guard = Some(LockRuntime {
             running,
             runloop,
-            cmd_state,
             tap_thread: Some(tap_handle),
             progress_thread: Some(progress_handle),
         });
